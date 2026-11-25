@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1024">
+<title>الموالاة | EndNote أداة الرسالة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a1f; --ink:#f4f1ff; --mute:#b7b0d8;
+  --violet:#7b4dff; --violet2:#a989ff; --gold:#ffc857; --rose:#ff6b8b; --sky:#5cc8ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0}
+.blob{position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;
+  animation:drift 26s ease-in-out infinite alternate}
+.b1{background:#5a2bd6;top:-25vmax;right:-15vmax}
+.b2{background:#c2366b;bottom:-30vmax;left:-20vmax;animation-delay:-9s;opacity:.22}
+.b3{background:#1f6fd1;top:30%;left:35%;width:35vmax;height:35vmax;animation-delay:-15s;opacity:.18}
+@keyframes drift{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
+#impress{z-index:1}
+.step,#start,#hud{direction:rtl}
+
+/* ---------- step base ---------- */
+.step{width:1100px;min-height:640px;padding:60px 70px;border-radius:34px;
+  background:linear-gradient(160deg,rgba(40,30,90,.72),rgba(15,12,40,.78));
+  border:1px solid rgba(169,137,255,.28);box-shadow:0 30px 90px rgba(0,0,0,.45);
+  opacity:.12;transition:opacity 1s}
+.step.active,.impress-on-overview .step{opacity:1}
+.step.bare{background:none;border:none;box-shadow:none}
+.kicker{color:var(--gold);font-weight:600;font-size:26px;letter-spacing:.5px;margin-bottom:10px}
+h1{font-size:74px;line-height:1.25;margin:0 0 20px;font-weight:700}
+h2{font-size:54px;line-height:1.3;margin:0 0 26px;font-weight:700}
+p,li{font-size:30px;line-height:1.75;color:var(--ink)}
+.mute{color:var(--mute)}
+.hl{color:var(--violet2)} .gold{color:var(--gold)} .rose{color:var(--rose)}
+.src{position:absolute;bottom:26px;left:70px;font-size:17px;color:var(--mute);direction:ltr}
+ul{padding-right:30px;margin:0} li{margin-bottom:8px}
+
+/* staggered entrance */
+.a{opacity:0;transform:translateY(30px);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.present .a{opacity:1;transform:none}
+.present .a:nth-child(2){transition-delay:.25s}.present .a:nth-child(3){transition-delay:.5s}
+.present .a:nth-child(4){transition-delay:.75s}.present .a:nth-child(5){transition-delay:1s}
+.present .a:nth-child(6){transition-delay:1.25s}
+.pop{opacity:0;transform:scale(.6);transition:all .6s cubic-bezier(.3,1.6,.5,1)}
+.present .pop{opacity:1;transform:none}
+.impress-on-overview .a,.impress-on-overview .pop{opacity:1;transform:none}
+
+/* ---------- title ---------- */
+#title{width:1200px;text-align:center;padding:90px 80px}
+#title .motion{font-size:64px;line-height:1.5;font-weight:700}
+#title .motion b{background:linear-gradient(90deg,var(--violet2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{display:inline-block;margin-top:34px;padding:12px 34px;border-radius:40px;font-size:28px;
+  background:rgba(123,77,255,.25);border:1px solid var(--violet2)}
+.vs{font-size:30px;margin-top:22px;color:var(--mute)}
+
+/* ---------- hook ---------- */
+#hook{text-align:center}
+.moon{font-size:120px;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.clock{font-size:96px;font-weight:700;color:var(--rose);direction:ltr;font-variant-numeric:tabular-nums}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:20px}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:28px 20px;text-align:center}
+.num{font-size:72px;font-weight:700;color:var(--gold);direction:ltr;display:block}
+.stat span.l{font-size:24px;color:var(--mute);line-height:1.5;display:block;margin-top:6px}
+
+/* ---------- vote ---------- */
+.vote{display:flex;gap:40px;justify-content:center;margin-top:30px}
+.vbtn{cursor:pointer;border:none;font-family:inherit;color:#fff;font-size:34px;font-weight:700;
+  width:360px;padding:30px;border-radius:28px;transition:transform .15s}
+.vbtn:active{transform:scale(.94)}
+.vbtn.en{background:linear-gradient(135deg,#7b4dff,#4b23b8)}
+.vbtn.zo{background:linear-gradient(135deg,#d6455f,#8e2340)}
+.vbtn .c{display:block;font-size:80px;direction:ltr}
+.vreset{background:none;border:1px solid var(--mute);color:var(--mute);font-family:inherit;font-size:20px;
+  padding:6px 18px;border-radius:20px;cursor:pointer;margin-top:24px}
+.bars{margin-top:20px}
+.barrow{display:flex;align-items:center;gap:18px;margin:16px 0;font-size:28px}
+.barrow .lab{width:220px;white-space:nowrap}
+.track{flex:1;height:46px;background:rgba(255,255,255,.07);border-radius:24px;overflow:hidden;direction:ltr}
+.fill{height:100%;width:0;border-radius:24px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;justify-content:flex-end;padding:0 16px;font-weight:700}
+.fill.en{background:linear-gradient(90deg,#4b23b8,#a989ff)}
+.fill.zo{background:linear-gradient(90deg,#8e2340,#ff6b8b)}
+
+/* ---------- pillars ---------- */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:10px}
+.pill{border-radius:26px;padding:30px 26px;background:rgba(123,77,255,.14);border:1px solid rgba(169,137,255,.35)}
+.pill .ic{font-size:58px}
+.pill h3{font-size:34px;margin:10px 0}
+.pill p{font-size:24px;line-height:1.6;margin:0;color:var(--mute)}
+
+/* ---------- tags ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.chip{padding:14px 26px;border-radius:40px;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.45);font-size:26px;direction:ltr}
+
+/* ---------- AI ---------- */
+.ai{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ai div{padding:22px 26px;border-radius:22px;background:rgba(92,200,255,.08);border:1px solid rgba(92,200,255,.3)}
+.ai b{display:block;font-size:28px;direction:ltr;text-align:right;color:var(--sky)}
+.ai span{font-size:24px;color:var(--mute)}
+
+/* ---------- demo ---------- */
+.doc{background:#fbfaff;color:#1d1a33;border-radius:18px;padding:30px 36px;margin-top:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.doc .para{font-size:26px;line-height:1.8}
+.doc .cite{direction:ltr;unicode-bidi:isolate;color:#5a2bd6;font-weight:600}
+.doc hr{border:none;border-top:1px solid #ddd;margin:16px 0}
+.doc .refs{direction:ltr;text-align:left;font-size:19px;line-height:1.6;font-family:"Times New Roman",serif}
+.doc .refs p{font-size:19px;line-height:1.6;color:#1d1a33;margin:0 0 10px}
+.doc.flash::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(123,77,255,.35),transparent);
+  animation:sweep .7s ease-out}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.stylebar{display:flex;gap:14px;align-items:center;margin-top:22px}
+.sbtn{cursor:pointer;font-family:inherit;font-size:24px;padding:12px 26px;border-radius:30px;border:1px solid var(--violet2);
+  background:transparent;color:var(--ink);direction:ltr}
+.sbtn.on{background:var(--violet);border-color:var(--violet)}
+
+/* ---------- honest ---------- */
+.honest{display:grid;gap:18px}
+.hrow{display:grid;grid-template-columns:1fr 1.3fr;gap:18px;align-items:stretch}
+.hrow .q{background:rgba(255,107,139,.12);border:1px solid rgba(255,107,139,.4);border-radius:20px;padding:18px 24px;font-size:25px}
+.hrow .r{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px 24px;font-size:23px;line-height:1.6;color:#e7e2ff}
+
+/* ---------- scale ---------- */
+.balance{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:20px}
+.side{border-radius:26px;padding:30px}
+.side.z{background:rgba(255,107,139,.1);border:1px solid rgba(255,107,139,.35)}
+.side.e{background:rgba(123,77,255,.2);border:2px solid var(--violet2);transform:translateY(24px)}
+.side h3{font-size:36px;margin:0 0 12px}
+.side li{font-size:26px}
+
+/* ---------- closing ---------- */
+#close{text-align:center}
+#close .big{font-size:60px;line-height:1.55;font-weight:700}
+
+/* ---------- overview ---------- */
+#overview{width:1px;min-height:1px;padding:0;background:none;border:none;box-shadow:none}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;z-index:50;bottom:18px;right:18px;display:flex;gap:10px}
+#hud button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(20,16,50,.7);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(6px)}
+#progress{position:fixed;z-index:50;top:0;right:0;height:5px;background:linear-gradient(90deg,var(--gold),var(--violet2));width:0;transition:width .8s}
+#start{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,#2a1b6b,#0b0a1f 70%);cursor:pointer;text-align:center;padding:20px}
+#start h1{font-size:44px;margin-bottom:10px}
+#start .go{margin-top:30px;width:120px;height:120px;border-radius:50%;background:var(--violet);display:flex;align-items:center;justify-content:center;
+  font-size:50px;box-shadow:0 0 0 0 rgba(123,77,255,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 40px rgba(123,77,255,0)}100%{box-shadow:0 0 0 0 rgba(123,77,255,0)}}
+#start p{font-size:20px;color:var(--mute)}
+.impress-not-supported .step{opacity:1;position:relative;margin:20px auto}
+</style>
+</head>
+<body class="impress-not-supported">
+<canvas id="bg"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="progress"></div>
+
+<div id="start">
+  <div class="kicker">مناظرة نظم إدارة المراجع</div>
+  <h1>فريق الموالاة · EndNote</h1>
+  <div class="go">▶</div>
+  <p>اضغطي في أي مكان للبدء (يشغّل المؤثرات الصوتية)<br>التنقل: الأسهم أو المسافة · وضع ملء الشاشة: F</p>
+</div>
+
+<div id="impress" data-transition-duration="1300" data-width="1300" data-height="780" data-max-scale="3" data-perspective="1400">
+
+  <!-- 1 -->
+  <div id="title" class="step" data-x="0" data-y="0" data-scale="1" data-sfx="boom">
+    <div class="kicker a">القضية</div>
+    <div class="motion a">يرى هذا المجلس أن <b>EndNote</b> أجدر من Zotero بأن يكون أداة طالب الدراسات العليا في كتابة رسالته</div>
+    <div class="badge pop">فريق الموالاة</div>
+    <div class="vs a">EndNote <span class="gold">⚔</span> Zotero</div>
+  </div>
+
+  <!-- 2 vote before -->
+  <div id="vote1" class="step" data-sfx="pop">
+    <div class="kicker a">قبل أن نبدأ</div>
+    <h2 class="a">ارفعوا أيديكم: أي أداة تختارون لرسالتكم الآن؟</h2>
+    <div class="vote a">
+      <button class="vbtn en" data-k="b_en">EndNote<span class="c" id="b_en">0</span></button>
+      <button class="vbtn zo" data-k="b_zo">Zotero<span class="c" id="b_zo">0</span></button>
+    </div>
+    <div class="a" style="text-align:center"><button class="vreset" data-reset="b">تصفير</button></div>
+  </div>
+
+  <!-- 3 hook (zoom in) -->
+  <div id="hook" class="step" data-sfx="whoosh">
+    <div class="moon a">🌙</div>
+    <div class="clock a" id="clock">11:59</div>
+    <h2 class="a">ليلة التسليم…</h2>
+    <p class="a">طالبة ماجستير، <span class="gold">120 مرجعاً</span>، وفصل كامل بنمط APA 7<br>
+    ثم رسالة من المجلة: <span class="rose">«نعتذر، نمطنا مختلف»</span></p>
+    <p class="a mute">السؤال الحقيقي ليس: أي أداة أرخص؟ بل: أي أداة تنقذك في هذه الليلة؟</p>
+  </div>
+
+  <!-- 4 define -->
+  <div id="define" class="step" data-sfx="whoosh">
+    <div class="kicker a">تعريف القضية</div>
+    <h2 class="a">ماذا نقصد بـ <span class="hl">«أجدر»</span>؟</h2>
+    <ul>
+      <li class="a"><b>طالب الدراسات العليا:</b> يكتب رسالة طويلة بمئات المراجع</li>
+      <li class="a"><b>الرسالة:</b> نمط صارم، تعديلات متكررة، وتحويل لاحق إلى بحث منشور</li>
+      <li class="a"><b>معيار الحكم:</b> ملاءمة الأداة لهذه المهمة، لا السعر وحده</li>
+    </ul>
+    <p class="a mute" style="margin-top:24px">ولا ندّعي تفوقاً مطلقاً؛ ندّعي ملاءمة أعلى لحالة استخدام محددة.</p>
+  </div>
+
+  <!-- 5 pillars -->
+  <div id="pillars" class="step" data-sfx="pop">
+    <div class="kicker a">حجتنا في ثلاثة أعمدة</div>
+    <h2 class="a">لماذا EndNote للرسالة؟</h2>
+    <div class="pillars">
+      <div class="pill pop"><div class="ic">🎯</div><h3>الدقة والتحكم</h3><p>أنماط كثيرة، وتحديث بيانات المراجع، وتنبيه على الأبحاث المسحوبة</p></div>
+      <div class="pill pop" style="transition-delay:.25s"><div class="ic">✍️</div><h3>التكامل مع الكتابة</h3><p>Word وPages، وGoogle Docs عبر النسخة المتصلة</p></div>
+      <div class="pill pop" style="transition-delay:.5s"><div class="ic">🏛️</div><h3>الموثوقية</h3><p>الأكثر استخداماً بين مؤلفي المراجعات المنهجية، ودعم على مدار الساعة</p></div>
+    </div>
+  </div>
+
+  <!-- 6 numbers -->
+  <div id="numbers" class="step" data-sfx="boom">
+    <div class="kicker a">العمود الأول · الدقة والتحكم</div>
+    <h2 class="a">الأرقام تتكلم</h2>
+    <div class="stats">
+      <div class="stat a"><span class="num" data-to="7500" data-plus="1">0</span><span class="l">نمط إخراج<br>(APA ونمط أي مجلة)</span></div>
+      <div class="stat a"><span class="num" data-to="4000" data-plus="1">0</span><span class="l">ملف اتصال للبحث في قواعد البيانات من داخل البرنامج</span></div>
+      <div class="stat a"><span class="num">∞</span><span class="l">مراجع ومرفقات في المكتبة المكتبية (Desktop)</span></div>
+    </div>
+    <div class="chips a">
+      <span class="chip">Find Reference Updates</span><span class="chip">Find Full Text</span><span class="chip">Retraction alerts</span>
+    </div>
+    <div class="src">Clarivate (n.d.-b, n.d.-c, n.d.-a); RMIT University Library (n.d.)</div>
+  </div>
+
+  <!-- 7 writing -->
+  <div id="writing" class="step" data-sfx="whoosh">
+    <div class="kicker a">العمود الثاني · التكامل مع الكتابة</div>
+    <h2 class="a">يكتب معك حيث تكتبين</h2>
+    <div class="chips a">
+      <span class="chip">Microsoft Word</span><span class="chip">Apple Pages</span>
+      <span class="chip">Word Online</span><span class="chip">Google Docs</span><span class="chip">iPad · iPhone</span>
+    </div>
+    <ul style="margin-top:28px">
+      <li class="a"><b>Cite While You Write:</b> شريط داخل Word، تدرجين الاستشهاد وتُبنى قائمة المراجع تلقائياً</li>
+      <li class="a"><b>مشاركة المكتبة</b> مع ما يصل إلى 100 شخص، بصلاحية عرض أو تعديل</li>
+      <li class="a"><b>تطبيق مجاني</b> على الآيباد للقراءة والتعليق ومزامنة الملاحظات</li>
+    </ul>
+    <div class="src">Massey University Library (n.d.); UTS Library (n.d.); Clarivate (n.d.-a)</div>
+  </div>
+
+  <!-- 8 demo -->
+  <div id="demo" class="step" data-sfx="pop">
+    <div class="kicker a">عرض حي · ليلة التسليم محلولة</div>
+    <h2 class="a" style="font-size:44px;margin-bottom:12px">من APA إلى نمط المجلة… بنقرة واحدة</h2>
+    <div class="doc a" id="doc">
+      <div class="para">أظهر مسح لمؤلفي المراجعات المنهجية أن معظمهم يستخدمون برامج إدارة المراجع <span class="cite" id="c1">(Lorenzetti &amp; Ghali, 2013)</span>، وقارنت دراسات أخرى بين هذه الأدوات <span class="cite" id="c2">(Zhang, 2012)</span>.</div>
+      <hr>
+      <div class="refs" id="refs"></div>
+    </div>
+    <div class="stylebar a">
+      <button class="sbtn on" data-style="apa">APA 7</button>
+      <button class="sbtn" data-style="van">Vancouver</button>
+      <button class="sbtn" data-style="ieee">IEEE</button>
+    </div>
+  </div>
+
+  <!-- 9 trust -->
+  <div id="trust" class="step" data-sfx="boom">
+    <div class="kicker a">العمود الثالث · الموثوقية</div>
+    <h2 class="a">حين يكون العمل ضخماً… يختارون EndNote</h2>
+    <div class="stats" style="grid-template-columns:1.2fr 1fr">
+      <div class="stat a"><span class="num"><span data-to="41">0</span> / 78</span><span class="l">من مؤلفي المراجعات المنهجية في المسح استخدموا EndNote، وهو الأكثر استخداماً بينهم</span></div>
+      <div class="stat a"><span class="num" data-to="7.5" data-dec="1">0</span><span class="l">من 10: متوسط تقييمهم لوظائفه</span></div>
+    </div>
+    <p class="a" style="margin-top:22px">ووصفته مقارنة مكتبية مستقلة بأنه <span class="hl">قوي للوثائق الطويلة والمجموعات الكبيرة ومناسب للمراجعات المنهجية</span>، مع دعم فني مجاني على مدار الساعة.</p>
+    <div class="src">Lorenzetti &amp; Ghali (2013); Massey University Library (n.d.); Clarivate (n.d.-a)</div>
+  </div>
+
+  <!-- 10 AI -->
+  <div id="ai" class="step" data-sfx="whoosh">
+    <div class="kicker a">إضافة 2025</div>
+    <h2 class="a">ذكاء اصطناعي داخل مكتبتك</h2>
+    <div class="ai">
+      <div class="a"><b>Key Takeaway</b><span>يستخرج أبرز أفكار الورقة البحثية</span></div>
+      <div class="a"><b>Research Assistant</b><span>حوار مع المستند وترجمته وتلخيص مقطع محدد</span></div>
+      <div class="a"><b>Find a Journal</b><span>يقترح المجلة الأنسب لبحثك</span></div>
+      <div class="a"><b>Cite from PDF</b><span>اقتباس مظلل من PDF مع استشهاده بنقرة</span></div>
+    </div>
+    <p class="a mute" style="margin-top:20px;font-size:24px">ومع ذلك: الباحثة تبقى مسؤولة عن مراجعة كل استشهاد قبل التسليم.</p>
+    <div class="src">Clarivate (2025a, 2025b, n.d.-e)</div>
+  </div>
+
+  <!-- 11 honest -->
+  <div id="honest" class="step" data-sfx="pop">
+    <div class="kicker a">نعترف قبل أن تسألوا</div>
+    <h2 class="a" style="margin-bottom:18px">ما يصحّ من اعتراضاتكم</h2>
+    <div class="honest">
+      <div class="hrow a"><div class="q">«مدفوع، والجامعة لا توفره»</div>
+        <div class="r">صحيح: تحققنا بأنفسنا، غير متاح في بوابة المعرفة لجامعتنا. لكن ترخيص الطالب دفعة واحدة، والنسخة المتصلة المجانية تكفي للبداية.</div></div>
+      <div class="hrow a"><div class="q">«منحنى التعلم حاد»</div>
+        <div class="r">صحيح، وهو مع ذلك الأقوى وظيفياً. ساعة تعلّم اليوم توفر ليالي في الرسالة.</div></div>
+      <div class="hrow a"><div class="q">«مشكلات مع العربية»</div>
+        <div class="r">مشكلة مشتركة: مستخدمو Zotero أبلغوا عن انعكاس الأقواس أيضاً. فهي لا تحسم المفاضلة.</div></div>
+    </div>
+    <div class="src">Clarivate (n.d.-a); Massey University Library (n.d.); Zotero Forums (n.d.); EndNote Community (n.d.)</div>
+  </div>
+
+  <!-- 12 balance -->
+  <div id="balance" class="step" data-sfx="whoosh">
+    <div class="kicker a">الحكم العادل</div>
+    <h2 class="a">لكل أداة مكانها… والرسالة مكان EndNote</h2>
+    <div class="balance">
+      <div class="side z a"><h3>Zotero</h3><ul><li>مجاني وسريع البداية</li><li>التقاط المواقع بنقرة</li><li>مناسب للواجبات والأبحاث القصيرة</li></ul></div>
+      <div class="side e a"><h3>EndNote ✓</h3><ul><li>رسالة بمئات المراجع</li><li>مراجعات منهجية</li><li>تحديث وتنبيه وتحويل للنشر</li></ul></div>
+    </div>
+  </div>
+
+  <!-- 13 close -->
+  <div id="close" class="step" data-sfx="boom">
+    <div class="moon a">🌅</div>
+    <div class="big a">EndNote ليس الأرخص ولا الأسهل<br><span class="gold">لكنه الذي يوصلك إلى صباح التسليم</span></div>
+    <p class="a mute" style="margin-top:24px">لذلك نؤيد القضية.</p>
+  </div>
+
+  <!-- 14 vote after -->
+  <div id="vote2" class="step" data-sfx="pop">
+    <div class="kicker a">والآن…</div>
+    <h2 class="a">هل تغيّر رأيكم؟</h2>
+    <div class="vote a">
+      <button class="vbtn en" data-k="a_en">EndNote<span class="c" id="a_en">0</span></button>
+      <button class="vbtn zo" data-k="a_zo">Zotero<span class="c" id="a_zo">0</span></button>
+    </div>
+    <div class="bars a" id="bars"></div>
+    <div class="a" style="text-align:center"><button class="vreset" data-reset="a">تصفير</button></div>
+  </div>
+
+  <!-- 15 overview (zoom out) -->
+  <div id="overview" class="step" data-x="0" data-y="0" data-scale="10.5" data-sfx="zoomout"></div>
+</div>
+
+<div id="hud">
+  <button id="prev" title="السابق">→</button>
+  <button id="next" title="التالي">←</button>
+  <button id="snd" title="المؤثرات">🔊</button>
+  <button id="mus" title="موسيقى الخلفية">🎵</button>
+  <button id="fs" title="ملء الشاشة">⛶</button>
+</div>
+
+<script src="js/impress.min.js"></script>
+<script>
+/* ---------- layout: a spiral library of slides (zoom-out reveals the map) ---------- */
+(function(){
+  const order=["vote1","hook","define","pillars","numbers","writing","demo","trust","ai","honest","balance","close","vote2"];
+  const R=[3000,3050,3100,3150,3200,3250,3300,3350,3400,3450,3500,3550,3600];
+  order.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    const ang=(-90 + i*28)*Math.PI/180;
+    el.dataset.x=Math.round(R[i]*Math.cos(ang));
+    el.dataset.y=Math.round(R[i]*Math.sin(ang));
+    el.dataset.rotate=Math.round((i*28)%360);
+    el.dataset.scale="1";
+  });
+  // the hook zooms in from far away and tilts in 3D
+  const h=document.getElementById("hook"); h.dataset.scale="0.35";
+      document.getElementById("close").dataset.scale="1.6";
+})();
+
+/* ---------- sound (synthesised, no files) ---------- */
+let AC=null, sfxOn=true, musicNode=null;
+function ac(){ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();} return AC; }
+function tone(f1,f2,dur,type="sine",vol=.25){
+  if(!sfxOn||!AC)return; const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);
+}
+function noise(dur,f1,f2,vol=.3){
+  if(!sfxOn||!AC)return; const t=AC.currentTime,n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.2;
+  bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(bp).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur);
+}
+const SFX={
+  whoosh:()=>noise(.75,300,2600,.35),
+  pop:()=>{tone(660,990,.18,"triangle",.2);setTimeout(()=>tone(990,1320,.25,"sine",.15),90)},
+  boom:()=>{tone(140,40,.9,"sine",.5);noise(.5,800,200,.15)},
+  zoomout:()=>{noise(1.4,3000,200,.3);tone(600,150,1.4,"sine",.15)},
+  tick:()=>tone(1800,1700,.04,"square",.05),
+  click:()=>tone(520,780,.12,"triangle",.22)
+};
+function startMusic(){
+  if(musicNode||!AC)return; const g=AC.createGain();g.gain.value=0;g.connect(AC.destination);
+  const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;lp.connect(g);
+  const notes=[146.83,220,277.18,329.63]; // calm D-major pad
+  const oscs=notes.map((f,i)=>{const o=AC.createOscillator();o.type=i%2?"triangle":"sine";o.frequency.value=f;o.detune.value=(i-1.5)*6;o.connect(lp);o.start();return o;});
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=400;lfo.connect(lg).connect(lp.frequency);lfo.start();
+  g.gain.linearRampToValueAtTime(.05,AC.currentTime+3);
+  musicNode={g,oscs,lfo};
+}
+function stopMusic(){ if(!musicNode)return; const m=musicNode;musicNode=null;
+  m.g.gain.linearRampToValueAtTime(0,AC.currentTime+1.5);setTimeout(()=>{m.oscs.forEach(o=>o.stop());m.lfo.stop();},1600); }
+
+/* ---------- animated background: a floating citation network ---------- */
+(function(){
+  const c=document.getElementById("bg"),x=c.getContext("2d");let W,H,P=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;P=[];const n=Math.min(90,Math.floor(W*H/16000));
+    for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*2+1,g:Math.random()<.12});}
+  addEventListener("resize",rs);rs();
+  (function f(){x.clearRect(0,0,W,H);
+    for(let i=0;i<P.length;i++){const p=P[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      for(let j=i+1;j<P.length;j++){const q=P[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<140){x.strokeStyle=`rgba(169,137,255,${.18*(1-d/140)})`;x.lineWidth=1;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();}}
+      x.fillStyle=p.g?"rgba(255,200,87,.9)":"rgba(200,185,255,.7)";x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}
+    requestAnimationFrame(f);})();
+})();
+
+/* ---------- counters ---------- */
+function runCounters(step){
+  step.querySelectorAll("[data-to]").forEach(el=>{
+    const to=parseFloat(el.dataset.to),dec=+(el.dataset.dec||0),plus=el.dataset.plus?"+":"";const t0=performance.now(),D=1600;let last=-1;
+    (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=to*e;
+      el.textContent=(dec?v.toFixed(dec):Math.round(v).toLocaleString("en-US"))+(k===1?plus:"");
+      const tick=Math.floor(k*14);if(tick!==last){last=tick;SFX.tick();}
+      if(k<1)requestAnimationFrame(f);})(t0);
+  });
+}
+
+/* ---------- votes (kept on this device only) ---------- */
+const V={};function vload(){try{Object.assign(V,JSON.parse(localStorage.getItem("debate_votes")||"{}"));}catch(e){}}
+function vsave(){try{localStorage.setItem("debate_votes",JSON.stringify(V));}catch(e){}}
+function vdraw(){["b_en","b_zo","a_en","a_zo"].forEach(k=>{document.getElementById(k).textContent=V[k]||0;});
+  const rows=[["قبل",V.b_en||0,V.b_zo||0],["بعد",V.a_en||0,V.a_zo||0]];
+  document.getElementById("bars").innerHTML=rows.map(([l,e,z])=>{const t=e+z||1;const pe=Math.round(e/t*100),pz=Math.round(z/t*100);
+    return `<div class="barrow"><span class="lab">${l} · EndNote</span><div class="track"><div class="fill en" style="width:${e+z?pe:0}%">${e+z?pe+"%":""}</div></div></div>
+            <div class="barrow"><span class="lab">${l} · Zotero</span><div class="track"><div class="fill zo" style="width:${e+z?pz:0}%">${e+z?pz+"%":""}</div></div></div>`;}).join("");}
+vload();vdraw();
+document.querySelectorAll(".vbtn").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();V[b.dataset.k]=(V[b.dataset.k]||0)+1;vsave();vdraw();SFX.click();}));
+document.querySelectorAll(".vreset").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();const p=b.dataset.reset;V[p+"_en"]=0;V[p+"_zo"]=0;vsave();vdraw();}));
+
+/* ---------- citation style demo ---------- */
+const STY={
+  apa:{c1:"(Lorenzetti & Ghali, 2013)",c2:"(Zhang, 2012)",refs:[
+    "Lorenzetti, D. L., &amp; Ghali, W. A. (2013). Reference management software for systematic reviews and meta-analyses: An exploration of usage and usability. <i>BMC Medical Research Methodology, 13</i>, Article 141. https://doi.org/10.1186/1471-2288-13-141",
+    "Zhang, Y. (2012). Comparison of select reference management tools. <i>Medical Reference Services Quarterly, 31</i>(1), 45–60. https://doi.org/10.1080/02763869.2012.641841"]},
+  van:{c1:"(1)",c2:"(2)",refs:[
+    "1. Lorenzetti DL, Ghali WA. Reference management software for systematic reviews and meta-analyses: an exploration of usage and usability. BMC Med Res Methodol. 2013;13:141.",
+    "2. Zhang Y. Comparison of select reference management tools. Med Ref Serv Q. 2012;31(1):45-60."]},
+  ieee:{c1:"[1]",c2:"[2]",refs:[
+    "[1] D. L. Lorenzetti and W. A. Ghali, “Reference management software for systematic reviews and meta-analyses: An exploration of usage and usability,” <i>BMC Med. Res. Methodol.</i>, vol. 13, Art. no. 141, 2013.",
+    "[2] Y. Zhang, “Comparison of select reference management tools,” <i>Med. Ref. Serv. Q.</i>, vol. 31, no. 1, pp. 45–60, 2012."]}
+};
+function setStyle(k,fx){const s=STY[k];document.getElementById("c1").textContent=s.c1;document.getElementById("c2").textContent=s.c2;
+  document.getElementById("refs").innerHTML=s.refs.map(r=>`<p>${r}</p>`).join("");
+  document.querySelectorAll(".sbtn").forEach(b=>b.classList.toggle("on",b.dataset.style===k));
+  if(fx){const d=document.getElementById("doc");d.classList.remove("flash");void d.offsetWidth;d.classList.add("flash");SFX.whoosh();}}
+setStyle("apa",false);
+document.querySelectorAll(".sbtn").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();setStyle(b.dataset.style,true);}));
+
+/* ---------- hook clock ---------- */
+function runClock(){const el=document.getElementById("clock");let s=0;el.textContent="11:59";
+  const iv=setInterval(()=>{s++;el.textContent="11:59:"+String(s).padStart(2,"0");SFX.tick();if(s>=12)clearInterval(iv);},250);}
+
+/* ---------- boot ---------- */
+const api=impress();api.init();
+const steps=[...document.querySelectorAll(".step")];
+document.addEventListener("impress:stepenter",e=>{
+  const st=e.target,i=steps.indexOf(st);
+  document.getElementById("progress").style.width=(i/(steps.length-1)*100)+"%";
+  const s=st.dataset.sfx;if(s&&SFX[s])SFX[s]();
+  if(st.querySelector("[data-to]"))runCounters(st);
+  if(st.id==="hook")runClock();
+  if(st.id==="vote2")vdraw();
+});
+document.getElementById("start").addEventListener("click",()=>{ac();if(AC.state==="suspended")AC.resume();
+  document.getElementById("start").style.display="none";SFX.boom();});
+document.getElementById("next").onclick=()=>api.next();
+document.getElementById("prev").onclick=()=>api.prev();
+document.getElementById("snd").onclick=e=>{sfxOn=!sfxOn;e.target.textContent=sfxOn?"🔊":"🔇";};
+document.getElementById("mus").onclick=e=>{ac();musicNode?stopMusic():startMusic();e.target.style.background=musicNode?"#7b4dff":"";};
+function fs(){const d=document.documentElement;if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}else{document.exitFullscreen&&document.exitFullscreen();}}
+document.getElementById("fs").onclick=fs;
+document.addEventListener("keydown",e=>{if(e.key==="f"||e.key==="F")fs();});
+</script>
+</body>
+</html>
