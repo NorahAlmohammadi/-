@@ -123,7 +123,7 @@ h2{font-size:46px;line-height:1.35;margin:0 0 16px;font-weight:700}
   <div class="go">▶</div>
   <p>اضغطي في أي مكان للبدء (يشغّل الأصوات)<br>
   التالي: <kbd>Space</kbd> أو <kbd>→</kbd> · السابق: <kbd>←</kbd> · ملء الشاشة: <kbd>F</kbd><br>
-  إيقاف/تشغيل المؤقت: <kbd>T</kbd> أو الضغط عليه · إعادته: <kbd>R</kbd></p>
+  إيقاف/تشغيل المؤقت: <kbd>T</kbd> أو الضغط عليه · إعادته: <kbd>R</kbd> · الموسيقى: <kbd>M</kbd></p>
 </div>
 
 <div id="timer" title="اضغطي للإيقاف المؤقت">
@@ -392,6 +392,7 @@ h2{font-size:46px;line-height:1.35;margin:0 0 16px;font-weight:700}
   <button id="prev" title="السابق">→</button>
   <button id="next" title="التالي">←</button>
   <button id="snd" title="الأصوات">🔊</button>
+  <button id="mus" title="موسيقى التحدي (M)">🎵</button>
   <button id="fs" title="ملء الشاشة">⛶</button>
 </div>
 
@@ -443,6 +444,38 @@ const SFX={
   start:()=>{tone(523,523,.15,"triangle",.2);tone(784,784,.3,"triangle",.2,.15);}
 };
 
+/* ================= challenge music (synthesised, loops) ================= */
+const MUS={on:false,bus:null,iv:null,step:0,next:0,bpm:96,level:.5};
+function musBus(){if(MUS.bus)return;const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;
+  MUS.bus=AC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(comp).connect(AC.destination);}
+function mOsc(type,f,t,d,v,cut){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);
+  lp.type="lowpass";lp.frequency.value=cut||1200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(lp).connect(g).connect(MUS.bus);o.start(t);o.stop(t+d+.05);return o;}
+function mKick(t,v=.9){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.35);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(MUS.bus);o.start(t);o.stop(t+.55);}
+function mNoise(t,d,f,v,type="highpass"){const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+  const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain();
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(MUS.bus);s.start(t);s.stop(t+d);}
+const N=s=>440*Math.pow(2,(s-69)/12);
+const BASS=[38,38,41,38,36,38,45,38, 34,34,38,34,36,36,40,36];      // D minor ostinato
+const CHORDS=[[62,65,69],[58,62,65],[60,64,67],[57,61,64]];          // Dm  Bb  C  A
+const TAIKO=[1,0,0,0,0,0,1,0,1,0,0,1,0,0,1,0];
+function mStep(t,s){const bar=Math.floor(MUS.step/16)%4,i=s%16,e=60/MUS.bpm/4;
+  if(TAIKO[i])mKick(t,i===0?1:.75);
+  if(i===4||i===12)mNoise(t,.18,1800,.35,"bandpass");
+  if(i%2===0)mNoise(t,.05,7000,.08);
+  if(i%2===0)mOsc("sawtooth",N(BASS[(i/2)+(bar%2)*8]),t,e*1.8,.22,700);
+  if(i===0)CHORDS[bar].forEach(n=>{[-7,7].forEach(dt=>{const o=mOsc("sawtooth",N(n),t,e*16,.045,1400);o.detune.value=dt;});});
+  if(bar===3&&i>=12)mOsc("square",N(74+(i-12)*2),t,e*.9,.05,2500); // rising tension run
+}
+function musTick(){while(MUS.next<AC.currentTime+.12){mStep(MUS.next,MUS.step);MUS.step++;MUS.next+=60/MUS.bpm/4;}}
+function musLevel(v,ramp=1.2){MUS.level=v;if(MUS.on&&MUS.bus){const g=MUS.bus.gain;g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(g.value,AC.currentTime);g.linearRampToValueAtTime(v,AC.currentTime+ramp);}}
+function musStart(){ac();musBus();if(MUS.on)return;MUS.on=true;MUS.next=AC.currentTime+.05;MUS.iv=setInterval(musTick,25);musLevel(MUS.level,2);$("mus").style.background="#8b5cff";}
+function musStop(){if(!MUS.on)return;const g=MUS.bus.gain;g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(g.value,AC.currentTime);g.linearRampToValueAtTime(0,AC.currentTime+1);
+  MUS.on=false;setTimeout(()=>{if(!MUS.on)clearInterval(MUS.iv);},1100);$("mus").style.background="";}
+/* louder on title / intros, soft under the speeches so the speaker is heard */
+function musForStep(st){ if(st.classList.contains("card"))musLevel(.12); else if(st.dataset.role==="intro")musLevel(.6,.6); else musLevel(.5); }
+
 /* ================= timer ================= */
 const T={key:null,el:0,run:false,last:0,fired:{}};
 const $=id=>document.getElementById(id);
@@ -492,18 +525,20 @@ const steps=[...document.querySelectorAll(".step")];
 document.addEventListener("impress:stepenter",e=>{
   const st=e.target,i=steps.indexOf(st);$("progress").style.width=(i/(steps.length-1)*100)+"%";
   const s=st.dataset.sfx;if(s&&SFX[s])SFX[s]();
+  musForStep(st);
   document.querySelector(".b1").style.background=st.classList.contains("opp")?"#a82a4f":"#5a2bd6";
   const k=st.dataset.speech;
   if(k){ if(T.key!==k)prepare(k); if(st.dataset.role!=="intro")startT(); }
   else { T.run=false; $("timer").classList.remove("on"); T.key=null; }
 });
-$("start").addEventListener("click",()=>{ac();if(AC.state==="suspended")AC.resume();$("start").style.display="none";SFX.boom();});
+$("start").addEventListener("click",()=>{ac();if(AC.state==="suspended")AC.resume();$("start").style.display="none";SFX.boom();musStart();});
+$("mus").onclick=()=>{MUS.on?musStop():musStart();};
 $("next").onclick=()=>api.next();$("prev").onclick=()=>api.prev();
 $("snd").onclick=e=>{sfxOn=!sfxOn;e.target.textContent=sfxOn?"🔊":"🔇";};
 function fs(){const d=document.documentElement;if(!document.fullscreenElement)(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);else document.exitFullscreen&&document.exitFullscreen();}
 $("fs").onclick=fs;
 document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();
-  if(k==="f")fs(); if(k==="t"){toggleT();} if(k==="r"){resetT();}});
+  if(k==="f")fs(); if(k==="t"){toggleT();} if(k==="r"){resetT();} if(k==="m"){MUS.on?musStop():musStart();}});
 </script>
 </body>
 </html>
